@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Medibuddy Assistant</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="container">
+    <h1>Medibuddy Assistant</h1>
+    
+    <form method="post" action="/submit">
+        <div class="form-group">
+            <label>Age</label>
+            <input type="number" name="age" required>
+        </div>
+        <div class="form-group">
+            <label>Gender</label>
+            <input type="text" name="gender" required>
+        </div>
+        <div class="form-group">
+            <label>Known Allergies</label>
+            <input type="text" name="known_allergies">
+        </div>
+        <div class="form-group">
+            <label>Current Medications</label>
+            <input type="text" name="current_medications">
+        </div>
+        <div class="form-group">
+            <label>Health Conditions</label>
+            <input type="text" name="health_conditions" required>
+        </div>
+        <div class="form-group">
+            <label>Lifestyle</label>
+            <input type="text" name="lifestyle">
+        </div>
+        <div class="form-group">
+            <label>Goals</label>
+            <input type="text" name="goals">
+        </div>
+        <button type="submit">Get Personalized Advice</button>
+    </form>
+
+    {% if advice %}
+    <div class="advice-container">
+        <h2>Personalized Advice</h2>
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Food / Habit</th>
+                        <th>Health Benefit</th>
+                        <th>Internal System Supported</th>
+                        <th>Expected Visible Results</th>
+                        <th>Confidence Score</th>
+                        <th>Notes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in advice %}
+                    <tr>
+                        <td>{{ row.recommendation }}</td>
+                        <td>{{ row.health_benefit }}</td>
+                        <td>{{ row.internal_system }}</td>
+                        <td>{{ row.expected_results }}</td>
+                        <td class="{% if row.confidence_score >= 85 %}confidence-high{% elif row.confidence_score >= 70 %}confidence-medium{% else %}confidence-low{% endif %}">
+                            {{ row.confidence_score }}%
+                        </td>
+                        <td>{{ row.notes }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+</div>
+</body>
+</html>
