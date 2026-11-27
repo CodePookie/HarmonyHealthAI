@@ -12,66 +12,74 @@
     <form method="post" action="/submit">
         <div class="form-group">
             <label>Age</label>
-            <input type="number" name="age" required>
+            <input type="number" name="age" value="{{ profile.age if profile else '' }}" required>
         </div>
         <div class="form-group">
             <label>Gender</label>
-            <input type="text" name="gender" required>
+            <input type="text" name="gender" value="{{ profile.gender if profile else '' }}" required>
         </div>
         <div class="form-group">
             <label>Known Allergies</label>
-            <input type="text" name="known_allergies">
+            <input type="text" name="known_allergies" value="{{ profile.known_allergies if profile else '' }}">
         </div>
         <div class="form-group">
             <label>Current Medications</label>
-            <input type="text" name="current_medications">
+            <input type="text" name="current_medications" value="{{ profile.current_medications if profile else '' }}">
         </div>
         <div class="form-group">
             <label>Health Conditions</label>
-            <input type="text" name="health_conditions" required>
+            <input type="text" name="health_conditions" value="{{ profile.health_conditions if profile else '' }}" required>
         </div>
         <div class="form-group">
             <label>Lifestyle</label>
-            <input type="text" name="lifestyle">
+            <input type="text" name="lifestyle" value="{{ profile.lifestyle if profile else '' }}">
         </div>
         <div class="form-group">
             <label>Goals</label>
-            <input type="text" name="goals">
+            <input type="text" name="goals" value="{{ profile.goals if profile else '' }}">
         </div>
         <button type="submit">Get Personalized Advice</button>
     </form>
 
+    {% if profile %}
+    <section class="consultation-summary" aria-labelledby="concern-heading">
+        <h2 id="concern-heading">Your concern and goal</h2>
+        <p><strong>Concern:</strong> {{ profile.health_conditions }}</p>
+        {% if profile.goals %}
+        <p><strong>Goal:</strong> {{ profile.goals }}</p>
+        {% endif %}
+        <p class="context-line">
+            <strong>Context:</strong>
+            Age {{ profile.age }}; {{ profile.gender }}
+            {% if profile.known_allergies %} | Allergies: {{ profile.known_allergies }}{% endif %}
+            {% if profile.current_medications %} | Medications: {{ profile.current_medications }}{% endif %}
+            {% if profile.lifestyle %} | Lifestyle: {{ profile.lifestyle }}{% endif %}
+        </p>
+    </section>
+    {% endif %}
+
     {% if advice %}
-    <div class="advice-container">
-        <h2>Personalized Advice</h2>
-        <div class="table-wrapper">
-            <table>
-                <thead>
-                    <tr>
-                        <th>Food / Habit</th>
-                        <th>Health Benefit</th>
-                        <th>Internal System Supported</th>
-                        <th>Expected Visible Results</th>
-                        <th>Confidence Score</th>
-                        <th>Notes</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for row in advice %}
-                    <tr>
-                        <td>{{ row.recommendation }}</td>
-                        <td>{{ row.health_benefit }}</td>
-                        <td>{{ row.internal_system }}</td>
-                        <td>{{ row.expected_results }}</td>
-                        <td class="{% if row.confidence_score >= 85 %}confidence-high{% elif row.confidence_score >= 70 %}confidence-medium{% else %}confidence-low{% endif %}">
-                            {{ row.confidence_score }}%
-                        </td>
-                        <td>{{ row.notes }}</td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+    <section class="advice-container" aria-labelledby="advice-heading">
+        <h2 id="advice-heading">General wellness ideas</h2>
+        <p class="disclaimer">These suggestions are educational, not a diagnosis or treatment plan. Discuss medical concerns with a qualified healthcare professional.</p>
+        <div class="advice-list">
+            {% for row in advice %}
+            <article class="advice-item">
+                <span class="advice-category">{{ row.category }}</span>
+                <h3>{{ row.recommendation }}</h3>
+                <p>{{ row.rationale }}</p>
+                {% if row.notes %}
+                <p class="advice-notes"><strong>Note:</strong> {{ row.notes }}</p>
+                {% endif %}
+            </article>
+            {% endfor %}
         </div>
+    </section>
+    {% endif %}
+
+    {% if advice_error %}
+    <div class="error-message" role="alert">
+        {{ advice_error }}
     </div>
     {% endif %}
 </div>

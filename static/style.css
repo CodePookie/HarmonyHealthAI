@@ -41,46 +41,64 @@ button:hover {
     background-color: #0056b3;
 }
 
-/* Advice table wrapper for horizontal scroll if needed */
-.table-wrapper {
-    overflow-x: auto;
+.consultation-summary {
+    margin-top: 28px;
+    padding: 18px 20px;
+    border-left: 4px solid #087f8c;
+    background-color: #eef7f6;
+}
+
+.consultation-summary h2,
+.advice-container h2 {
+    margin-top: 0;
+}
+
+.context-line,
+.disclaimer,
+.advice-notes {
+    color: #4b5b5c;
+}
+
+.advice-container {
+    margin-top: 28px;
+}
+
+.advice-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+    gap: 14px;
+    margin-top: 18px;
+}
+
+.advice-item {
+    min-width: 0;
+    padding: 18px;
+    border: 1px solid #d5e0e0;
+    border-radius: 6px;
+    background: #fff;
+}
+
+.advice-category {
+    color: #087f8c;
+    font-size: 0.85rem;
+    font-weight: bold;
+}
+
+.advice-item h3 {
+    margin: 8px 0;
+    overflow-wrap: anywhere;
+}
+
+.advice-item p {
+    line-height: 1.5;
+}
+
+/* Error message */
+.error-message {
     margin-top: 20px;
-}
-
-/* Table styling */
-table {
-    width: 100%;
-    border-collapse: collapse;
-    min-width: 800px; /* Ensure table doesn't collapse too small */
-}
-
-th, td {
     padding: 12px 15px;
-    text-align: left;
-    border: 1px solid #ddd;
-}
-
-th {
-    background-color: #f0f0f0;
-    font-weight: bold;
-}
-
-tbody tr:nth-child(even) {
-    background-color: #fafafa;
-}
-
-/* Confidence highlighting */
-td.confidence-high {
-    color: #1e7e34;
-    font-weight: bold;
-}
-
-td.confidence-medium {
-    color: #ffc107;
-    font-weight: bold;
-}
-
-td.confidence-low {
-    color: #dc3545;
-    font-weight: bold;
+    border: 1px solid #dc3545;
+    border-radius: 6px;
+    background-color: #fce8e6;
+    color: #a12622;
 }

@@ -4,16 +4,21 @@ from fastapi.templating import Jinja2Templates
 from fastapi.staticfiles import StaticFiles
 import os
 import json
-import google.generativeai as genai
+from pydantic import ValidationError
+from google import genai
+from google.genai import types
 from dotenv import load_dotenv
+from models import Recommendation
 
 # Load environment variables
 load_dotenv()
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 
 # Configure Gemini API
-genai.configure(api_key=GEMINI_API_KEY)
-model = genai.GenerativeModel(model_name="gemini-2.5-flash")
+client = genai.Client(
+    api_key=GEMINI_API_KEY,
+    http_options=types.HttpOptions(api_version="v1beta")
+)
 
 # Initialize FastAPI
 app = FastAPI()
@@ -26,22 +31,23 @@ templates = Jinja2Templates(directory="templates")
 
 
 def parse_gemini_json(advice_text):
-    """
-    Parse JSON response from Gemini into a list of dictionaries.
-    """
     try:
-        advice_rows = json.loads(advice_text)
-        print("[DEBUG] Parsed JSON successfully:", advice_rows)
-        return advice_rows
-    except json.JSONDecodeError as e:
-        print("[ERROR] Failed to parse JSON from Gemini:", e)
-        print("[DEBUG] Raw Gemini response:", advice_text)
+        response_data = json.loads(advice_text)
+        if not isinstance(response_data, list) or len(response_data) > 5:
+            raise ValueError("Expected an array containing no more than five recommendations")
+        return [Recommendation.model_validate(row).model_dump() for row in response_data]
+    except (json.JSONDecodeError, ValidationError, ValueError) as exc:
+        print("[ERROR] Invalid Gemini response:", type(exc).__name__)
         return []
 
 
 @app.get("/")
 async def index(request: Request):
-    return templates.TemplateResponse("index.html", {"request": request})
+    return templates.TemplateResponse(
+        request=request,
+        name="index.html",
+        context={"profile": None}
+    )
 
 
 @app.post("/submit")
@@ -55,68 +61,62 @@ async def submit(
     lifestyle: str = Form(""),
     goals: str = Form("")
 ):
-    # Build user profile string
-    user_profile = f"""
-    Age: {age}
-    Gender: {gender}
-    Known Allergies: {known_allergies}
-    Current Medications: {current_medications}
-    Health Conditions: {health_conditions}
-    Lifestyle: {lifestyle}
-    Goals: {goals}
-    """
-    print("[DEBUG] User Profile:\n", user_profile)
-
-    # Build Gemini prompt requesting JSON output
+    profile = {
+        "age": age,
+        "gender": gender,
+        "known_allergies": known_allergies,
+        "current_medications": current_medications,
+        "health_conditions": health_conditions,
+        "lifestyle": lifestyle,
+        "goals": goals,
+    }
     prompt = f"""
-        System Prompt:
-        You are a personalized medical lifestyle assistant.
-        Based on the following user profile, generate a JSON array of recommendations.
-        Each recommendation should have these fields:
-        - recommendation (Food or Habit)
-        - health_benefit (Description of benefit)
-        - internal_system (Internal system supported)
-        - expected_results (Visible results timeline)
-        - confidence_score (Numeric 0-100)
-        - notes (Any additional guidance or caution)
-        User Profile:
-        {user_profile}
-        
-        Output **ONLY valid JSON**, sorted by confidence_score descending, and **limit to top 5 items**.
-        Do not include any extra text.
+You provide general wellness education, not medical diagnosis or treatment.
+Use the submitted profile only to suggest low-risk, general food or habit ideas.
+Do not claim to cure, treat, or manage a disease or infection. Do not recommend
+starting, stopping, or changing medicines or supplements, and do not invent
+clinical certainty, confidence scores, or result timelines. If the concern is a
+medical condition, infection, worsening symptom, or medication-related issue,
+make clear that a qualified healthcare professional should assess it; do not
+offer a substitute treatment plan. Account for listed allergies and medicines,
+and avoid suggestions that conflict with them. If a safe suggestion is not
+appropriate, return an empty array.
+
+Return only a JSON array of at most five objects with exactly these fields:
+- recommendation: a concise general wellness idea
+- rationale: a cautious, plain-language explanation
+- category: exactly "Food", "Habit", or "Follow-up"
+- notes: relevant caveats or clinician follow-up guidance
+
+Submitted profile:
+{json.dumps(profile, ensure_ascii=True)}
     """
-    print("[DEBUG] Prompt sent to Gemini:\n", prompt)
 
-    # Call Gemini API
-    response = model.generate_content(prompt)
-
-    print("[DEBUG] Raw Gemini response text:\n", response)
-    # Extract text from Gemini response safely
-    advice_text = ""
-    if response.candidates:
-        candidate = response.candidates[0]
-        content = candidate.content
-        if hasattr(content, "parts"):
-            advice_text = "".join([part.text for part in content.parts if hasattr(part, "text")])
-        elif hasattr(content, "text"):
-            advice_text = content.text
-
-    print("[DEBUG] Raw Gemini response text:\n", advice_text)
-    advice_text = advice_text.strip().strip("```json").strip("```").strip()
-
-    # Parse JSON into rows
-    # advice_rows = parse_gemini_json(advice_text)
-
-    # Parse JSON
     try:
-        advice_rows = json.loads(advice_text)
-        print("[DEBUG] Parsed JSON rows:\n", advice_rows)
-    except json.JSONDecodeError as e:
-        print("[ERROR] Failed to parse JSON:", e)
+        response = client.models.generate_content(
+            model="gemini-3.6-flash",
+            contents=prompt,
+            config=types.GenerateContentConfig(
+                response_mime_type="application/json"
+            )
+        )
+        advice_text = (response.text or "").strip()
+        advice_rows = parse_gemini_json(advice_text)
+        advice_error = "" if advice_rows else (
+            "No suitable wellness suggestions were returned. For condition-specific "
+            "or worsening concerns, please contact a healthcare professional."
+        )
+    except Exception as exc:
+        print("[ERROR] Gemini request failed:", type(exc).__name__)
         advice_rows = []
+        advice_error = "We could not generate recommendations right now. Please try again."
 
-    # Return template response
     return templates.TemplateResponse(
-        "index.html",
-        {"request": request, "advice": advice_rows}
+        request=request,
+        name="index.html",
+        context={
+            "profile": profile,
+            "advice": advice_rows,
+            "advice_error": advice_error,
+        }
     )
