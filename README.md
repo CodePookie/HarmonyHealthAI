@@ -31,10 +31,19 @@ uvicorn main:app --reload
 
 Open <http://127.0.0.1:8000> in your browser.
 
+## Run tests
+
+```bash
+python -m pip install -r requirements-dev.txt
+python -m unittest discover -s tests -v
+```
+
 ## Current behavior
 
-- The form accepts age, gender, allergies, medications, health conditions, lifestyle, and goals.
-- The app sends this information to the Gemini API using the `gemini-3.6-flash` model and requests JSON output through the `v1beta` API.
+- The form validates age and input lengths, requires acknowledgement before sending information to Google Gemini, and displays a loading state while generating ideas.
+- An optional country/region field helps contextualize food suggestions using local ingredient availability without assuming individual preferences.
+- The app sends this information to the Gemini API using the `gemini-3.5-flash-lite` model and requests JSON output through the `v1beta` API.
+- Temporary Gemini rate limits and server errors are retried up to two times with a short backoff.
 - Pydantic validates recommendation fields before the results are shown.
 - Submitted values are retained in the form and displayed with the results.
 - The app does not currently save patient profiles, consultations, or recommendation history. `database.py` defines a SQLAlchemy model, but it is not connected to the web request flow.

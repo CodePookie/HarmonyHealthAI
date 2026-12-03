@@ -2,86 +2,248 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Medibuddy Assistant</title>
-    <link rel="stylesheet" href="/static/style.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="General wellness ideas based on your health context and goals.">
+    <title>HarmonyHealthAI - Everyday wellness</title>
+    <link rel="stylesheet" href="/static/style.css?v=2">
 </head>
 <body>
-<div class="container">
-    <h1>Medibuddy Assistant</h1>
-    
-    <form method="post" action="/submit">
-        <div class="form-group">
-            <label>Age</label>
-            <input type="number" name="age" value="{{ profile.age if profile else '' }}" required>
-        </div>
-        <div class="form-group">
-            <label>Gender</label>
-            <input type="text" name="gender" value="{{ profile.gender if profile else '' }}" required>
-        </div>
-        <div class="form-group">
-            <label>Known Allergies</label>
-            <input type="text" name="known_allergies" value="{{ profile.known_allergies if profile else '' }}">
-        </div>
-        <div class="form-group">
-            <label>Current Medications</label>
-            <input type="text" name="current_medications" value="{{ profile.current_medications if profile else '' }}">
-        </div>
-        <div class="form-group">
-            <label>Health Conditions</label>
-            <input type="text" name="health_conditions" value="{{ profile.health_conditions if profile else '' }}" required>
-        </div>
-        <div class="form-group">
-            <label>Lifestyle</label>
-            <input type="text" name="lifestyle" value="{{ profile.lifestyle if profile else '' }}">
-        </div>
-        <div class="form-group">
-            <label>Goals</label>
-            <input type="text" name="goals" value="{{ profile.goals if profile else '' }}">
-        </div>
-        <button type="submit">Get Personalized Advice</button>
-    </form>
+<div class="app-shell">
+    <header class="site-header">
+        <a class="brand" href="/" aria-label="HarmonyHealthAI home">
+            <span class="brand-mark" aria-hidden="true">
+                <svg viewBox="0 0 40 40" focusable="false">
+                    <path d="M20 31V17M20 22c-7 0-11-4-11-11 7 0 11 4 11 11Zm0-5c0-7 4-11 11-11 0 7-4 11-11 11Z"/>
+                </svg>
+            </span>
+            <span class="brand-name">Harmony<span>Health</span>AI</span>
+        </a>
+        <span class="header-note"><span class="status-dot"></span> A thoughtful place to start</span>
+    </header>
 
-    {% if profile %}
-    <section class="consultation-summary" aria-labelledby="concern-heading">
-        <h2 id="concern-heading">Your concern and goal</h2>
-        <p><strong>Concern:</strong> {{ profile.health_conditions }}</p>
-        {% if profile.goals %}
-        <p><strong>Goal:</strong> {{ profile.goals }}</p>
+    <main>
+        <section class="hero" aria-labelledby="page-title">
+            <div class="hero-copy">
+                <p class="eyebrow"><span class="eyebrow-line"></span> EVERYDAY WELLNESS</p>
+                <h1 id="page-title">Small steps toward <span>feeling better.</span></h1>
+                <p class="hero-description">Share a little context and get cautious, general wellness ideas shaped around your goals.</p>
+            </div>
+            <div class="hero-art" aria-hidden="true">
+                <div class="art-orbit art-orbit--outer"></div>
+                <div class="art-orbit art-orbit--inner"></div>
+                <div class="art-leaf art-leaf--one"></div>
+                <div class="art-leaf art-leaf--two"></div>
+                <div class="art-center">
+                    <svg viewBox="0 0 64 64" focusable="false">
+                        <path d="M32 51V30M32 40C20 40 14 33 14 21c12 0 18 7 18 19Zm0-10c0-12 6-19 18-19 0 12-6 19-18 19Z"/>
+                    </svg>
+                </div>
+                <span class="art-caption art-caption--top">A calmer daily rhythm</span>
+                <span class="art-caption art-caption--bottom">One step at a time</span>
+            </div>
+        </section>
+
+        <section class="workspace" aria-label="Wellness ideas form">
+            <form id="profile-form" class="profile-form" method="post" action="/submit">
+                <div class="form-main">
+                    <div class="section-heading">
+                        <span class="step-number">01</span>
+                        <div>
+                            <h2>Tell us about you</h2>
+                            <p>A few details help us keep suggestions relevant and cautious.</p>
+                        </div>
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="age">Age</label>
+                            <input id="age" type="number" name="age" min="1" max="120" inputmode="numeric"
+                                   value="{{ profile.age if profile else '' }}" required
+                                   aria-describedby="age-help">
+                            <small id="age-help">Enter a number from 1 to 120.</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="gender">Gender</label>
+                            <select id="gender" name="gender" aria-describedby="gender-help">
+                                {% set selected_gender = profile.gender if profile else 'Prefer not to say' %}
+                                {% for option in ['Female', 'Male', 'Non-binary', 'Another identity', 'Prefer not to say'] %}
+                                <option value="{{ option }}" {% if selected_gender == option %}selected{% endif %}>{{ option }}</option>
+                                {% endfor %}
+                            </select>
+                            <small id="gender-help">Optional. Choose "Prefer not to say" if you wish.</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="country">Country / region</label>
+                            <input id="country" type="text" name="country" maxlength="100"
+                                   autocomplete="country-name" value="{{ profile.country if profile else '' }}"
+                                   aria-describedby="country-help">
+                            <small id="country-help">Optional. Helps tailor food ideas to local ingredients.</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="known_allergies">Known allergies</label>
+                            <textarea id="known_allergies" name="known_allergies" rows="2" maxlength="500"
+                                      aria-describedby="allergies-help">{{ profile.known_allergies if profile else '' }}</textarea>
+                            <small id="allergies-help">Optional. Up to 500 characters.</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="current_medications">Current medications</label>
+                            <textarea id="current_medications" name="current_medications" rows="2" maxlength="1000"
+                                      aria-describedby="medications-help">{{ profile.current_medications if profile else '' }}</textarea>
+                            <small id="medications-help">Optional. Up to 1,000 characters.</small>
+                        </div>
+
+                        <div class="form-group form-group--wide">
+                            <label for="health_conditions">What would you like general wellness ideas for?</label>
+                            <textarea id="health_conditions" name="health_conditions" rows="3" maxlength="1000"
+                                      required aria-describedby="conditions-help">{{ profile.health_conditions if profile else '' }}</textarea>
+                            <small id="conditions-help">Avoid names or other identifying details. Up to 1,000 characters.</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="lifestyle">Lifestyle context</label>
+                            <textarea id="lifestyle" name="lifestyle" rows="2" maxlength="500"
+                                      aria-describedby="lifestyle-help">{{ profile.lifestyle if profile else '' }}</textarea>
+                            <small id="lifestyle-help">Optional. For example, sleep or activity habits.</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="goals">Your wellness goal</label>
+                            <textarea id="goals" name="goals" rows="2" maxlength="500"
+                                      aria-describedby="goals-help">{{ profile.goals if profile else '' }}</textarea>
+                            <small id="goals-help">Optional. Up to 500 characters.</small>
+                        </div>
+                    </div>
+
+                    <aside class="privacy-notice" aria-labelledby="privacy-heading">
+                        <span class="privacy-icon" aria-hidden="true">i</span>
+                        <div class="privacy-copy">
+                            <h3 id="privacy-heading">Your privacy matters</h3>
+                            <p>Your answers are sent to Google Gemini to generate suggestions. This prototype does not save your profile or consultation history. Do not enter your name, contact details, or other identifying information.</p>
+                            <label class="consent-label">
+                                <input type="checkbox" name="consent" value="accepted" required>
+                                <span>I understand that my answers will be sent to Google Gemini.</span>
+                            </label>
+                        </div>
+                    </aside>
+
+                    <button type="submit">
+                        <span>Get my wellness ideas</span>
+                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                            <path d="M5 12h14m-6-6 6 6-6 6"/>
+                        </svg>
+                    </button>
+                    <p id="submit-status" class="submit-status" role="status" aria-live="polite"></p>
+                </div>
+
+                <aside class="form-aside" aria-label="About your suggestions">
+                    <div class="aside-card how-card">
+                        <p class="aside-eyebrow">HOW IT WORKS</p>
+                        <h2>A gentle starting point</h2>
+                        <ol class="steps-list">
+                            <li>
+                                <span class="step-index">1</span>
+                                <div><strong>Share context</strong><small>Tell us what matters to you.</small></div>
+                            </li>
+                            <li>
+                                <span class="step-index">2</span>
+                                <div><strong>Get general ideas</strong><small>Review a few cautious suggestions.</small></div>
+                            </li>
+                            <li>
+                                <span class="step-index">3</span>
+                                <div><strong>Choose what feels right</strong><small>Discuss health concerns with a professional.</small></div>
+                            </li>
+                        </ol>
+                    </div>
+
+                    <div class="aside-card care-card">
+                        <span class="care-mark" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" focusable="false">
+                                <path d="M12 3 21 20H3L12 3Zm0 6v5m0 3h.01"/>
+                            </svg>
+                        </span>
+                        <h3>Not medical care</h3>
+                        <p>These ideas are educational, not a diagnosis or treatment plan. For urgent symptoms, contact your local emergency services.</p>
+                    </div>
+                </aside>
+            </form>
+        </section>
+
+        {% if profile %}
+        <section class="consultation-summary" aria-labelledby="concern-heading">
+            <div class="result-heading">
+                <span class="result-icon" aria-hidden="true">01</span>
+                <div>
+                    <p class="aside-eyebrow">YOUR DETAILS</p>
+                    <h2 id="concern-heading">Your concern and goal</h2>
+                </div>
+            </div>
+            <p><strong>Concern:</strong> {{ profile.health_conditions }}</p>
+            {% if profile.goals %}
+            <p><strong>Goal:</strong> {{ profile.goals }}</p>
+            {% endif %}
+            <p class="context-line">
+                <strong>Context:</strong>
+                Age {{ profile.age }}; {{ profile.gender }}
+                {% if profile.country %} | Country/region: {{ profile.country }}{% endif %}
+                {% if profile.known_allergies %} | Allergies: {{ profile.known_allergies }}{% endif %}
+                {% if profile.current_medications %} | Medications: {{ profile.current_medications }}{% endif %}
+                {% if profile.lifestyle %} | Lifestyle: {{ profile.lifestyle }}{% endif %}
+            </p>
+        </section>
         {% endif %}
-        <p class="context-line">
-            <strong>Context:</strong>
-            Age {{ profile.age }}; {{ profile.gender }}
-            {% if profile.known_allergies %} | Allergies: {{ profile.known_allergies }}{% endif %}
-            {% if profile.current_medications %} | Medications: {{ profile.current_medications }}{% endif %}
-            {% if profile.lifestyle %} | Lifestyle: {{ profile.lifestyle }}{% endif %}
-        </p>
-    </section>
-    {% endif %}
 
-    {% if advice %}
-    <section class="advice-container" aria-labelledby="advice-heading">
-        <h2 id="advice-heading">General wellness ideas</h2>
-        <p class="disclaimer">These suggestions are educational, not a diagnosis or treatment plan. Discuss medical concerns with a qualified healthcare professional.</p>
-        <div class="advice-list">
-            {% for row in advice %}
-            <article class="advice-item">
-                <span class="advice-category">{{ row.category }}</span>
-                <h3>{{ row.recommendation }}</h3>
-                <p>{{ row.rationale }}</p>
-                {% if row.notes %}
-                <p class="advice-notes"><strong>Note:</strong> {{ row.notes }}</p>
-                {% endif %}
-            </article>
-            {% endfor %}
+        {% if advice %}
+        <section class="advice-container" aria-labelledby="advice-heading">
+            <div class="result-heading">
+                <span class="result-icon result-icon--accent" aria-hidden="true">02</span>
+                <div>
+                    <p class="aside-eyebrow">A FEW IDEAS TO CONSIDER</p>
+                    <h2 id="advice-heading">General wellness ideas</h2>
+                </div>
+            </div>
+            <p class="disclaimer">These suggestions are educational, not a diagnosis or treatment plan. Discuss medical concerns with a qualified healthcare professional. For an emergency, contact your local emergency services.</p>
+            <div class="advice-list">
+                {% for row in advice %}
+                <article class="advice-item">
+                    <span class="advice-category">{{ row.category }}</span>
+                    <h3>{{ row.recommendation }}</h3>
+                    <p>{{ row.rationale }}</p>
+                    {% if row.notes %}
+                    <p class="advice-notes"><strong>Note:</strong> {{ row.notes }}</p>
+                    {% endif %}
+                </article>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+
+        {% if advice_error %}
+        <div class="error-message" role="alert">
+            <span class="error-mark" aria-hidden="true">!</span>
+            <span>{{ advice_error }}</span>
         </div>
-    </section>
-    {% endif %}
+        {% endif %}
+    </main>
 
-    {% if advice_error %}
-    <div class="error-message" role="alert">
-        {{ advice_error }}
-    </div>
-    {% endif %}
+    <footer class="site-footer">
+        <span>HarmonyHealthAI</span>
+        <span>Small, thoughtful steps toward everyday wellbeing.</span>
+    </footer>
 </div>
+<script>
+    const form = document.getElementById("profile-form");
+    const submitButton = form.querySelector('button[type="submit"]');
+    const submitStatus = document.getElementById("submit-status");
+
+    form.addEventListener("submit", () => {
+        submitButton.disabled = true;
+        submitButton.querySelector("span").textContent = "Generating your ideas...";
+        submitStatus.textContent = "Please wait while your ideas are generated.";
+    });
+</script>
 </body>
 </html>
